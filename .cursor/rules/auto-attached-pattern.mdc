@@ -1,0 +1,60 @@
+---
+description: Astro file structure — one component per file, pages, layouts, content collections
+globs: src/**/*.astro,src/content/**/*.{md,mdx},src/content.config.ts,src/**/*.ts
+alwaysApply: false
+---
+
+# Astro file structure
+
+## One component per file
+
+- **Do not** define multiple `.astro` components in the same file.
+- Each component gets its own file (PascalCase, e.g. `HeaderLink.astro`). Small non-component helpers may stay in the frontmatter script if the file stays short.
+- Keep files under **300 lines**. Split before hitting that limit.
+
+## Pages, layouts, and components
+
+| Layer | Location | Responsibility |
+| --- | --- | --- |
+| **Pages** | `src/pages/` | Route entry points — fetch data, compose layout + components |
+| **Layouts** | `src/layouts/` | Shared HTML shell with `<slot />` for page/content body |
+| **Components** | `src/components/` | Reusable UI; co-locate by feature when helpful (e.g. `components/blog/`) |
+
+`.astro` file anatomy:
+
+```astro
+---
+// Build-time script: imports, data fetching, typed Props
+---
+<!-- HTML template -->
+<style> /* scoped by default */ </style>
+```
+
+When a page grows with sections or local primitives:
+
+1. Keep the route file in `src/pages/` (e.g. `blog/index.astro`).
+2. Extract sections into `src/components/<feature>/` (one file per section).
+3. Use a layout when multiple routes share the same shell — do **not** duplicate `<html>`/`<Header>`/`<Footer>` in every page.
+
+Reference: `src/pages/about.astro` → `src/layouts/BlogPost.astro`.
+
+## Content collections
+
+- Define collections and Zod schemas in `src/content.config.ts`.
+- Store content in `src/content/<collection>/`.
+- Fetch with `getCollection()`; render MDX with `render()` from `astro:content`.
+- Dynamic routes use `getStaticPaths()` — see `src/pages/blog/[...slug].astro`.
+
+## Assets and styles
+
+- Processed assets (images, fonts) → `src/assets/` via `astro:assets` (`Image`, `Font`).
+- Static files served as-is → `public/`.
+- Global styles → `src/styles/`; import once (e.g. in `src/components/BaseHead.astro`).
+- Prefer component-scoped `<style>` over page-level styles unless styles are page-specific.
+
+## Client-side interactivity
+
+This template is static by default. If a UI framework is added via `astro add`:
+
+- Island components live in `src/components/` with the framework extension (`.tsx`, `.vue`, etc.).
+- Use `client:*` directives only where interactivity is required; keep pages/layouts as `.astro`.
