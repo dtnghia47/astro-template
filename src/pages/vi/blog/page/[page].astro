@@ -1,0 +1,40 @@
+---
+import BlogPostList from '../../../../components/blog/BlogPostList.astro';
+import { SITE_TITLE } from '../../../../consts';
+import { getPublishedPosts, paginatePosts } from '../../../../lib/blog';
+import { buildPageAlternates } from '../../../../lib/hreflang';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../../../i18n/utils';
+
+export async function getStaticPaths() {
+	const lang = 'vi';
+	const allPosts = await getPublishedPosts(lang);
+	const { totalPages } = paginatePosts(allPosts, 1);
+	return Array.from({ length: totalPages - 1 }, (_, i) => ({
+		params: { page: String(i + 2) },
+	}));
+}
+
+const lang = 'vi';
+const t = useTranslations(lang);
+const page = Number(Astro.params.page);
+const allPosts = await getPublishedPosts(lang);
+const { posts, currentPage, totalPages } = paginatePosts(allPosts, page);
+const title = `${t('blog.title')} | ${t('blog.page')} ${currentPage} | ${SITE_TITLE}`;
+---
+
+<BaseLayout
+	title={title}
+	description={t('blog.description')}
+	lang={lang}
+	alternates={buildPageAlternates(Astro.url)}
+>
+	<main>
+		<BlogPostList
+			posts={posts}
+			lang={lang}
+			currentPage={currentPage}
+			totalPages={totalPages}
+		/>
+	</main>
+</BaseLayout>

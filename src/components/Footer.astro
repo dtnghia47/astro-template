@@ -1,9 +1,13 @@
 ---
+import { SITE_AUTHOR } from '../consts';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
 const today = new Date();
+const t = useTranslations(getLangFromUrl(Astro.url));
 ---
 
 <footer>
-	&copy; {today.getFullYear()} Your name here. All rights reserved.
+	&copy; {today.getFullYear()} {SITE_AUTHOR}. {t('footer.copyright')}
 	<div class="social-links">
 		<a href="https://m.webtoo.ls/@astro" target="_blank">
 			<span class="sr-only">Follow Astro on Mastodon</span>

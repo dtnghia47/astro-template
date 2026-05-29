@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('vi');
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} lang="vi">
+	<main>
+		<h1>🧑‍🚀 {t('home.title')}</h1>
+		<p>
+			{t('home.welcome')}
+			<a href="https://astro.build/">Astro</a>.
+		</p>
+		<p>
+			{t('home.integrations')}
+			<a href="https://astro.build/integrations">Astro Integrations</a>.
+		</p>
+		<p>{t('home.ideas')}</p>
+		<ul>
+			<li>{t('home.idea1')}</li>
+			<li>{t('home.idea2')}</li>
+			<li>{t('home.idea3')}</li>
+			<li>{t('home.idea4')}</li>
+			<li>{t('home.idea5')}</li>
+		</ul>
+		<p>
+			{t('home.fun')}
+			<a href="https://docs.astro.build/">đọc tài liệu</a>
+			hoặc <a href="https://astro.build/chat">tham gia Discord</a>.
+		</p>
+		<p>
+			{t('home.alternate')}
+			<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
+			của <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
+		</p>
+	</main>
+</BaseLayout>

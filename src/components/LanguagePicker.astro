@@ -1,0 +1,97 @@
+---
+import { languages, localeCodes } from '../i18n/ui';
+import type { Lang } from '../i18n/types';
+import { buildTranslationMap, getPublishedPosts, getTranslatedBlogPath } from '../lib/blog';
+import { getLangFromUrl, switchLanguagePath, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const posts = await getPublishedPosts();
+const translationMap = buildTranslationMap(posts);
+const entries = Object.entries(languages) as [Lang, string][];
+
+function hrefFor(locale: Lang) {
+	return getTranslatedBlogPath(Astro.url, locale, translationMap, posts) ?? switchLanguagePath(Astro.url, locale);
+}
+---
+
+<nav class="language-picker" aria-label={t('lang.switch')}>
+	<div class="language-switch" role="group" aria-label={t('lang.switch')}>
+		{
+			entries.map(([locale, label]) => {
+				const href = hrefFor(locale);
+				const isActive = locale === lang;
+				const code = localeCodes[locale];
+
+				return isActive ? (
+					<span class="option is-active" aria-current="true" lang={locale}>
+						<span class="code" aria-hidden="true">{code}</span>
+						<span class="sr-only">{label}</span>
+					</span>
+				) : (
+					<a class="option" href={href} hreflang={locale} lang={locale}>
+						<span class="code" aria-hidden="true">{code}</span>
+						<span class="sr-only">{label}</span>
+					</a>
+				);
+			})
+		}
+	</div>
+</nav>
+
+<style>
+	.language-picker {
+		display: flex;
+		align-items: center;
+	}
+
+	.language-switch {
+		display: inline-flex;
+		align-items: stretch;
+		padding: 2px;
+		border: 1px solid rgba(var(--black), 0.12);
+		border-radius: 6px;
+		background: rgba(var(--black), 0.04);
+	}
+
+	.option {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 2.25rem;
+		padding: 0.35rem 0.5rem;
+		border: none;
+		border-radius: 4px;
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		line-height: 1;
+		text-decoration: none;
+		color: rgb(var(--gray));
+		background: transparent;
+		transition:
+			color 0.15s ease,
+			background-color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+
+	.option:hover {
+		color: rgb(var(--black));
+	}
+
+	.option.is-active {
+		color: rgb(var(--black));
+		background: rgb(var(--surface));
+		box-shadow: 0 1px 2px rgba(var(--black), 0.08);
+		cursor: default;
+	}
+
+	.option:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	.code {
+		font-variant-numeric: tabular-nums;
+	}
+</style>

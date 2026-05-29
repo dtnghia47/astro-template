@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { SITE_AUTHOR, SITE_TITLE, SITE_URL } from '../../consts';
+import { blogPostPath } from '../../i18n/utils';
+import type { Lang } from '../../i18n/types';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	lang: Lang;
+}
+
+const { post, lang } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage } = post.data;
+const url = new URL(blogPostPath(lang, post.id), SITE_URL).href;
+const image = heroImage
+	? new URL(heroImage.src, SITE_URL).href
+	: new URL('/favicon.svg', SITE_URL).href;
+
+const schema = {
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: title,
+	description,
+	datePublished: pubDate.toISOString(),
+	...(updatedDate && { dateModified: updatedDate.toISOString() }),
+	image,
+	author: {
+		'@type': 'Person',
+		name: SITE_AUTHOR,
+	},
+	publisher: {
+		'@type': 'Organization',
+		name: SITE_TITLE,
+	},
+	mainEntityOfPage: {
+		'@type': 'WebPage',
+		'@id': url,
+	},
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />

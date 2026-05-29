@@ -5,8 +5,10 @@ type Props = HTMLAttributes<'a'>;
 
 const { href, class: className, ...props } = Astro.props;
 const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+const normalizedPath = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname;
+const normalizedHref =
+	typeof href === 'string' && href.endsWith('/') && href !== '/' ? href.slice(0, -1) : href;
+const isActive = normalizedHref === normalizedPath;
 ---
 
 <a href={href} class:list={[className, { active: isActive }]} {...props}>

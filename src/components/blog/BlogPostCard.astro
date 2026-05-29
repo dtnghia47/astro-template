@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../FormattedDate.astro';
+import { getHeroAlt } from '../../lib/blog';
+import type { Lang } from '../../i18n/types';
+import { blogPostPath, useTranslatedPath } from '../../i18n/utils';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	lang: Lang;
+	featured?: boolean;
+}
+
+const { post, lang, featured = false } = Astro.props;
+const translatePath = useTranslatedPath(lang);
+const href = blogPostPath(lang, post.id);
+const tagBase = translatePath('/blog/tag');
+const alt = getHeroAlt(post);
+---
+
+<li class:list={[{ featured }]}>
+	<a class="card-link" href={href}>
+		{post.data.heroImage && (
+			<Image width={720} height={360} src={post.data.heroImage} alt={alt} />
+		)}
+		<h2 class="title">{post.data.title}</h2>
+		<p class="excerpt">{post.data.description}</p>
+		<p class="date">
+			<FormattedDate date={post.data.pubDate} />
+		</p>
+	</a>
+	{
+		post.data.tags.length > 0 && (
+			<div class="tags">
+				{post.data.tags.map((tag) => (
+					<a class="tag" href={`${tagBase}/${encodeURIComponent(tag.toLowerCase())}/`}>
+						{tag}
+					</a>
+				))}
+			</div>
+		)
+	}
+</li>

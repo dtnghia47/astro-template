@@ -1,11 +1,15 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { getBlogSlug, getPostsForLang } from '../../i18n/utils';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
+	const posts = getPostsForLang(
+		await getCollection('blog', ({ data }) => !data.draft),
+		'en',
+	);
 	return posts.map((post) => ({
-		params: { slug: post.id },
+		params: { slug: getBlogSlug(post.id) },
 		props: post,
 	}));
 }
@@ -15,6 +19,6 @@ const post = Astro.props;
 const { Content } = await render(post);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost post={post} lang="en" {...post.data}>
 	<Content />
 </BlogPost>

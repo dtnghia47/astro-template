@@ -1,0 +1,187 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BlogPagination from './BlogPagination.astro';
+import BlogPostCard from './BlogPostCard.astro';
+import type { Lang } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	lang: Lang;
+	currentPage?: number;
+	totalPages?: number;
+	heading?: string;
+	subheading?: string;
+	basePath?: string;
+	showHeading?: boolean;
+}
+
+const {
+	posts,
+	lang,
+	currentPage = 1,
+	totalPages = 1,
+	heading,
+	subheading,
+	basePath = '/blog',
+	showHeading = true,
+} = Astro.props;
+
+const t = useTranslations(lang);
+const pageTitle = heading ?? t('blog.title');
+const pageDescription = subheading ?? t('blog.description');
+
+const explicitFeatured = posts.find((p) => p.data.featured);
+const featuredPost = explicitFeatured ?? (posts.length > 0 ? posts[0] : undefined);
+const listPosts = featuredPost
+	? posts.filter((p) => p.id !== featuredPost.id)
+	: posts;
+const showFeatured = Boolean(featuredPost);
+---
+
+{showHeading && (
+	<header class="blog-header">
+		<h1>{pageTitle}</h1>
+		{pageDescription && <p class="blog-description">{pageDescription}</p>}
+	</header>
+)}
+
+<section>
+	<ul class="post-list">
+		{showFeatured && featuredPost && (
+			<BlogPostCard post={featuredPost} lang={lang} featured />
+		)}
+		{listPosts.map((post) => (
+			<BlogPostCard post={post} lang={lang} />
+		))}
+	</ul>
+</section>
+
+<BlogPagination lang={lang} currentPage={currentPage} totalPages={totalPages} basePath={basePath} />
+
+<style>
+	.blog-header {
+		margin-bottom: 2rem;
+		text-align: center;
+	}
+
+	.blog-header h1 {
+		margin: 0 0 0.5rem;
+		color: rgb(var(--black));
+	}
+
+	.blog-description {
+		margin: 0;
+		color: rgb(var(--gray));
+		font-size: 1.1rem;
+	}
+
+	.post-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2rem;
+		list-style-type: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.post-list :global(li) {
+		width: calc(50% - 1rem);
+	}
+
+	.post-list :global(li *) {
+		text-decoration: none;
+		transition: 0.2s ease;
+	}
+
+	.post-list :global(li.featured) {
+		width: 100%;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.post-list :global(li.featured img) {
+		width: 100%;
+	}
+
+	.post-list :global(li.featured .title) {
+		font-size: 2.369rem;
+	}
+
+	.post-list :global(li img) {
+		margin-bottom: 0.5rem;
+		border-radius: 12px;
+	}
+
+	.post-list :global(li a) {
+		display: block;
+	}
+
+	.post-list :global(.title) {
+		margin: 0 0 0.35rem;
+		color: rgb(var(--black));
+		line-height: 1.2;
+		font-size: 1.25rem;
+	}
+
+	.post-list :global(.excerpt) {
+		margin: 0 0 0.5rem;
+		color: rgb(var(--gray-dark));
+		font-size: 0.95rem;
+		line-height: 1.5;
+	}
+
+	.post-list :global(.date) {
+		margin: 0;
+		color: rgb(var(--gray));
+		font-size: 0.875rem;
+	}
+
+	.post-list :global(.tags) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: 0.5rem;
+	}
+
+	.post-list :global(.card-link:hover .title),
+	.post-list :global(.card-link:hover .excerpt) {
+		color: rgb(var(--accent));
+	}
+
+	.post-list :global(.card-link:hover img) {
+		box-shadow: var(--box-shadow);
+	}
+
+	.post-list :global(.tag) {
+		padding: 0.1rem 0.45rem;
+		border-radius: 4px;
+		background: rgba(var(--black), 0.06);
+		font-size: 0.75rem;
+		color: rgb(var(--gray));
+		text-decoration: none;
+	}
+
+	.post-list :global(.tag:hover) {
+		color: var(--accent);
+	}
+
+	@media (max-width: 720px) {
+		.post-list {
+			gap: 0.5em;
+		}
+
+		.post-list :global(li) {
+			width: 100%;
+			text-align: center;
+		}
+
+		.post-list :global(li.featured) {
+			margin-bottom: 0;
+		}
+
+		.post-list :global(li.featured .title) {
+			font-size: 1.563em;
+		}
+	}
+</style>

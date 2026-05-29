@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { blogPostPath } from '../../i18n/utils';
+import type { Lang } from '../../i18n/types';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
+}
+
+const { lang, prev, next } = Astro.props;
+const t = useTranslations(lang);
+
+if (!prev && !next) return null;
+---
+
+<nav class="post-nav" aria-label="Post navigation">
+	{
+		prev && (
+			<a class="prev" href={blogPostPath(lang, prev.id)} rel="prev">
+				<span class="label">← {t('post.prev')}</span>
+				<span class="title">{prev.data.title}</span>
+			</a>
+		)
+	}
+	{
+		next && (
+			<a class="next" href={blogPostPath(lang, next.id)} rel="next">
+				<span class="label">{t('post.next')} →</span>
+				<span class="title">{next.data.title}</span>
+			</a>
+		)
+	}
+</nav>
+
+<style>
+	.post-nav {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+		margin-top: 3rem;
+		padding-top: 2rem;
+		border-top: 1px solid rgba(var(--black), 0.1);
+	}
+
+	.post-nav a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		text-decoration: none;
+		color: rgb(var(--black));
+	}
+
+	.post-nav a:hover .title {
+		color: var(--accent);
+	}
+
+	.post-nav .next {
+		text-align: right;
+		grid-column: 2;
+	}
+
+	.post-nav .label {
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: rgb(var(--gray));
+	}
+
+	.post-nav .title {
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	@media (max-width: 600px) {
+		.post-nav {
+			grid-template-columns: 1fr;
+		}
+
+		.post-nav .next {
+			grid-column: 1;
+			text-align: left;
+		}
+	}
+</style>

@@ -1,0 +1,60 @@
+<button type="button" class="theme-toggle" aria-label="Toggle color theme">
+	<svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24">
+		<path
+			fill="currentColor"
+			d="M12 18a6 6 0 1 1 0-12 6 6 0 0 1 0 12Zm0-2a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM11 1h2v3h-2V1Zm0 19h2v3h-2v-3ZM4.22 4.22l1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12Zm15.56 15.56 1.42 1.42-2.12 2.12-1.42-1.42 2.12-2.12ZM1 11h3v2H1v-2Zm19 0h3v2h-3v-2ZM4.22 19.78l2.12-2.12 1.42 1.42-2.12 2.12-1.42-1.42ZM18.36 5.64l2.12-2.12 1.42 1.42-2.12 2.12-1.42-1.42Z"
+		></path>
+	</svg>
+	<svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" width="24" height="24">
+		<path
+			fill="currentColor"
+			d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"
+		></path>
+	</svg>
+</button>
+
+<script>
+	function setTheme(theme: 'light' | 'dark') {
+		document.documentElement.setAttribute('data-theme', theme);
+		localStorage.setItem('theme', theme);
+	}
+
+	document.querySelectorAll('.theme-toggle').forEach((button) => {
+		button.addEventListener('click', () => {
+			const current = document.documentElement.getAttribute('data-theme');
+			setTheme(current === 'dark' ? 'light' : 'dark');
+		});
+	});
+</script>
+
+<style>
+	.theme-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.5em;
+		border: none;
+		background: transparent;
+		color: rgb(var(--black));
+		cursor: pointer;
+		border-radius: 4px;
+	}
+
+	.theme-toggle:hover {
+		color: var(--accent);
+	}
+
+	.icon-sun,
+	.icon-moon {
+		display: none;
+	}
+
+	:global([data-theme='light']) .theme-toggle .icon-moon,
+	:global(:root:not([data-theme='dark'])) .theme-toggle .icon-moon {
+		display: block;
+	}
+
+	:global([data-theme='dark']) .theme-toggle .icon-sun {
+		display: block;
+	}
+</style>

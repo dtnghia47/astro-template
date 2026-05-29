@@ -1,0 +1,46 @@
+---
+import BlogPostList from '../../../components/blog/BlogPostList.astro';
+import { SITE_TITLE } from '../../../consts';
+import { getAllTags, getPostsByTag, getPublishedPosts, paginatePosts } from '../../../lib/blog';
+import { buildPageAlternates } from '../../../lib/hreflang';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+	const lang = 'en';
+	const posts = await getPublishedPosts(lang);
+	const tags = getAllTags(posts);
+	return tags.map((tag) => ({
+		params: { tag: tag.toLowerCase() },
+		props: { displayTag: tag },
+	}));
+}
+
+const lang = 'en';
+const t = useTranslations(lang);
+const { displayTag } = Astro.props;
+const tag = Astro.params.tag!;
+const allPosts = getPostsByTag(await getPublishedPosts(lang), tag);
+const { posts, currentPage, totalPages } = paginatePosts(allPosts, 1);
+const heading = `${t('blog.tagged')}: ${displayTag}`;
+const title = `${heading} | ${SITE_TITLE}`;
+---
+
+<BaseLayout
+	title={title}
+	description={t('blog.description')}
+	lang={lang}
+	alternates={buildPageAlternates(Astro.url)}
+>
+	<main>
+		<BlogPostList
+			posts={posts}
+			lang={lang}
+			currentPage={currentPage}
+			totalPages={totalPages}
+			heading={heading}
+			subheading=""
+			basePath={`/blog/tag/${tag}`}
+		/>
+	</main>
+</BaseLayout>

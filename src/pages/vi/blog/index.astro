@@ -1,0 +1,30 @@
+---
+import BlogPostList from '../../../components/blog/BlogPostList.astro';
+import { SITE_TITLE } from '../../../consts';
+import { getPublishedPosts, paginatePosts } from '../../../lib/blog';
+import { buildPageAlternates } from '../../../lib/hreflang';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../../i18n/utils';
+
+const lang = 'vi';
+const t = useTranslations(lang);
+const allPosts = await getPublishedPosts(lang);
+const { posts, currentPage, totalPages } = paginatePosts(allPosts, 1);
+const title = `${t('blog.title')} | ${SITE_TITLE}`;
+---
+
+<BaseLayout
+	title={title}
+	description={t('blog.description')}
+	lang={lang}
+	alternates={buildPageAlternates(Astro.url)}
+>
+	<main>
+		<BlogPostList
+			posts={posts}
+			lang={lang}
+			currentPage={currentPage}
+			totalPages={totalPages}
+		/>
+	</main>
+</BaseLayout>

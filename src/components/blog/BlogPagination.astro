@@ -1,0 +1,88 @@
+---
+import type { Lang } from '../../i18n/types';
+import { useTranslatedPath, useTranslations } from '../../i18n/utils';
+
+interface Props {
+	lang: Lang;
+	currentPage: number;
+	totalPages: number;
+	basePath?: string;
+}
+
+const { lang, currentPage, totalPages, basePath = '/blog' } = Astro.props;
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+if (totalPages <= 1) return null;
+
+function pagePath(page: number) {
+	if (page === 1) return translatePath(basePath);
+	return translatePath(`${basePath}/page/${page}`);
+}
+---
+
+<nav class="pagination" aria-label="Blog pagination">
+	<p class="pagination-status">
+		{t('blog.page')} {currentPage} {t('blog.of')} {totalPages}
+	</p>
+	<div class="pagination-links">
+		{
+			currentPage > 1 ? (
+				<a href={pagePath(currentPage - 1)} rel="prev">
+					{currentPage === 2 ? t('blog.newer') : `← ${t('blog.newer')}`}
+				</a>
+			) : (
+				<span class="disabled" aria-hidden="true">
+					← {t('blog.newer')}
+				</span>
+			)
+		}
+		{
+			currentPage < totalPages ? (
+				<a href={pagePath(currentPage + 1)} rel="next">
+					{t('blog.older')} →
+				</a>
+			) : (
+				<span class="disabled" aria-hidden="true">
+					{t('blog.older')} →
+				</span>
+			)
+		}
+	</div>
+</nav>
+
+<style>
+	.pagination {
+		margin-top: 2.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid rgba(var(--black), 0.1);
+		text-align: center;
+	}
+
+	.pagination-status {
+		margin: 0 0 0.75rem;
+		color: rgb(var(--gray));
+		font-size: 0.9rem;
+	}
+
+	.pagination-links {
+		display: flex;
+		justify-content: center;
+		gap: 1.5rem;
+	}
+
+	.pagination a {
+		color: rgb(var(--black));
+		text-decoration: none;
+		font-weight: 600;
+	}
+
+	.pagination a:hover {
+		color: var(--accent);
+	}
+
+	.pagination .disabled {
+		color: rgb(var(--gray));
+		opacity: 0.5;
+	}
+</style>
